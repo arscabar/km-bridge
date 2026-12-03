@@ -1,0 +1,5 @@
+bin/
+engine/bin/
+engine/obj/
+*.zip
+node_modules/

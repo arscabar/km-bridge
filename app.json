@@ -1,0 +1,25 @@
+{
+  "id": "km-bridge",
+  "name": "KM 브릿지 (마우스 연동 키보드)",
+  "version": "1.0.0",
+  "description": "블루투스 마우스 전환에 맞춰 A PC의 키보드를 사내망 또는 Tailscale로 연결된 B·C PC로 자동 전환합니다.",
+  "usage": "이 PC(A PC)의 IP는 자동 감지됩니다. 대상 PC(B, C...)의 사내 IP와 Tailscale 폴백 IP를 입력하고 적용한 뒤, 자동 실행(작업 스케줄러)을 켜세요.",
+  "type": "url",
+  "sidebar": false,
+  "entryUrl": "http://127.0.0.1:{{KM_BRIDGE_PORT}}/",
+  "healthPath": "/health",
+  "requires": { "ccd": ">=1.0.0", "plugins": ["web-apps"] },
+  "store": {
+    "category": "생산성·관리",
+    "tagline": "멀티페어링 마우스 전환 연동 1:N 키보드 브릿지"
+  },
+  "settings": [
+    { "key": "KM_BRIDGE_PORT", "type": "text", "label": "웹 UI 포트", "default": "4798" },
+    { "key": "KM_BRIDGE_DATA", "type": "path", "label": "데이터/배포 폴더", "description": "비워두면 기본 경로(%LOCALAPPDATA%\\ccd-km-bridge)를 사용합니다." },
+    { "key": "KM_BRIDGE_EXE", "type": "path", "label": "KmBridge.exe 경로", "description": "비워두면 앱에 포함된 기본 KmBridge.exe를 사용합니다." }
+  ],
+  "actions": [
+    { "id": "start", "label": "앱 시작", "kind": "command", "cmd": "node launch.js" },
+    { "id": "stop", "label": "앱 중지", "kind": "command", "cmd": "node stop.js" }
+  ]
+}

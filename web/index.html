@@ -1,0 +1,106 @@
+<!doctype html>
+<html lang="ko">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>KM 브릿지</title>
+  <link rel="stylesheet" href="/style.css">
+</head>
+<body>
+  <main>
+    <header>
+      <div>
+        <h1>KM 브릿지</h1>
+        <p class="subtitle">블루투스 마우스 전환에 맞춰 이 PC(A)의 키보드를 B·C PC로 자동 전달합니다.</p>
+      </div>
+      <div class="header-actions">
+        <span id="engine-badge" class="badge badge-muted">확인 중</span>
+        <button id="btn-refresh" type="button">새로고침</button>
+      </div>
+    </header>
+
+    <div class="grid">
+      <!-- 1. A PC (자기 자신 자동 지정) -->
+      <section class="card" aria-labelledby="sec-self">
+        <div class="card-head">
+          <h2 id="sec-self">A PC (현재 PC · 자동 지정)</h2>
+          <span id="self-host" class="mono muted">-</span>
+        </div>
+
+        <div class="kv-list">
+          <div class="kv-row">
+            <span>사내 IP (우선)</span>
+            <strong id="self-lan" class="mono">-</strong>
+          </div>
+          <div class="kv-row">
+            <span>Tailscale IP (폴백)</span>
+            <strong id="self-ts" class="mono">-</strong>
+          </div>
+          <div class="kv-row">
+            <span>작업 스케줄러 (자동 실행)</span>
+            <strong id="autostart-state">-</strong>
+          </div>
+        </div>
+
+        <div class="btn-row">
+          <button id="btn-start" type="button" class="primary">실행</button>
+          <button id="btn-stop" type="button">중지</button>
+          <button id="btn-release" type="button">강제 로컬 복귀</button>
+        </div>
+
+        <div class="autostart-box">
+          <label class="row-check">
+            <input id="chk-autostart" type="checkbox">
+            <span>Windows 로그인 시 상시 자동 실행 (작업 스케줄러 <code>KmBridge-Host</code>)</span>
+          </label>
+          <div class="btn-row">
+            <button id="btn-autostart-apply" type="button">자동 실행 PowerShell 적용</button>
+            <button id="btn-firewall" type="button">방화벽 UDP 허용</button>
+          </div>
+        </div>
+      </section>
+
+      <!-- 2. 1:N 대상 PC 설정 -->
+      <section class="card" aria-labelledby="sec-targets">
+        <div class="card-head">
+          <h2 id="sec-targets">대상 PC 설정 (1:N · B, C...)</h2>
+          <button id="btn-add-target" type="button">+ 대상 추가</button>
+        </div>
+
+        <div class="global-opts">
+          <label>
+            <span>UDP 통신 포트</span>
+            <input id="inp-port" type="number" min="1024" max="65535" value="49150">
+          </label>
+          <label>
+            <span>기본 BT 마우스 이름</span>
+            <input id="inp-bt" type="text" value="M1300Q" placeholder="M1300Q">
+          </label>
+        </div>
+
+        <div id="targets-list" class="targets-list"></div>
+
+        <div class="card-foot">
+          <p id="action-msg" class="msg" role="status"></p>
+          <button id="btn-apply" type="button" class="primary">설정 저장 및 즉시 적용</button>
+        </div>
+      </section>
+    </div>
+
+    <!-- 3. Client PC 배포 및 PowerShell 가이드 -->
+    <section class="card deploy-card" aria-labelledby="sec-deploy">
+      <div class="card-head">
+        <h2 id="sec-deploy">Client PC (B, C...) 배포 안내</h2>
+        <div class="btn-row">
+          <span id="deploy-root" class="mono muted">-</span>
+          <button id="btn-open-root" type="button">배포 폴더 열기</button>
+        </div>
+      </div>
+      <p class="muted">설정을 적용하면 아래 대상별 폴더에 <code>KmBridge.exe</code>와 <code>kmbridge.json</code>이 자동 생성됩니다. 해당 PC에 폴더를 복사한 뒤 방화벽 규칙을 1회 실행하세요.</p>
+      <div id="client-snippets" class="snippets"></div>
+    </section>
+  </main>
+
+  <script src="/app.js"></script>
+</body>
+</html>
