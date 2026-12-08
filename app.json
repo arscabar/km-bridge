@@ -1,7 +1,7 @@
 {
   "id": "km-bridge",
   "name": "KM 브릿지 (마우스 연동 키보드)",
-  "version": "1.0.0",
+  "version": "1.0.1",
   "description": "블루투스 마우스 전환에 맞춰 A PC의 키보드를 사내망 또는 Tailscale로 연결된 B·C PC로 자동 전환합니다.",
   "usage": "이 PC(A PC)의 IP는 자동 감지됩니다. 대상 PC(B, C...)의 사내 IP와 Tailscale 폴백 IP를 입력하고 적용한 뒤, 자동 실행(작업 스케줄러)을 켜세요.",
   "type": "url",
