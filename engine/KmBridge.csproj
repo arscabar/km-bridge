@@ -7,6 +7,7 @@
     <ImplicitUsings>enable</ImplicitUsings>
     <Nullable>enable</Nullable>
     <AssemblyName>KmBridge</AssemblyName>
+    <Version>1.1.0</Version>
 
     <!-- 단일 exe 배포 설정 -->
     <PublishSingleFile>true</PublishSingleFile>

@@ -1,5 +1,7 @@
 bin/
 engine/bin/
 engine/obj/
+tests/bin/
+tests/obj/
 *.zip
 node_modules/

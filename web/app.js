@@ -37,6 +37,11 @@ function renderEngineBadge(engine) {
     b.className = 'badge badge-muted';
     return;
   }
+  if (engine.remoteMode && engine.inputBlocked) {
+    b.textContent = '수신 PC 입력 실패 · 활성 창과 권한 확인';
+    b.className = 'badge badge-err';
+    return;
+  }
   if (engine.remoteMode) {
     b.textContent = `원격 입력 중 (${engine.activeTarget || ''})`;
     b.className = 'badge badge-active';
@@ -47,19 +52,25 @@ function renderEngineBadge(engine) {
   b.className = anyAlive ? 'badge badge-ok' : 'badge badge-err';
 }
 
-function renderTargets() {
+function renderTargets(statusOnly = false) {
   const list = el('targets-list');
-  list.innerHTML = '';
+  if (!statusOnly) list.innerHTML = '';
 
   const engineTargets = currentState?.engine?.targets || [];
 
   draftTargets.forEach((t, idx) => {
-    const live = engineTargets.find(x => x.name === t.name) || engineTargets[idx];
+    const live = engineTargets.find(x => x.name === t.name && t.ips.some(ip => x.ips?.includes(ip)));
     const badge = document.createElement('span');
     if (!currentState?.engine?.online) {
       badge.className = 'badge badge-muted';
       badge.textContent = '미실행';
-    } else if (live?.isActiveTarget && currentState?.engine?.remoteMode) {
+    } else if (!currentState.engine.running) {
+      badge.className = 'badge badge-muted';
+      badge.textContent = '중지됨';
+    } else if (live?.isActiveTarget && currentState.engine.remoteMode && currentState.engine.inputBlocked) {
+      badge.className = 'badge badge-err';
+      badge.textContent = '입력 실패';
+    } else if (live?.isActiveTarget && currentState.engine.remoteMode) {
       badge.className = 'badge badge-active';
       badge.textContent = `입력 중 (${live.activeIp})`;
     } else if (live?.alive) {
@@ -70,6 +81,10 @@ function renderTargets() {
       badge.textContent = '미연결';
     }
 
+    if (statusOnly) {
+      list.children[idx]?.querySelector('.target-top .badge')?.replaceWith(badge);
+      return;
+    }
     const wrap = document.createElement('div');
     wrap.className = 'target-item';
     wrap.innerHTML = `
@@ -175,9 +190,14 @@ function escapeHtml(s) {
   return String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 }
 
+let refreshId = 0;
 async function refresh(forceDraft = false) {
+  const id = ++refreshId;
   try {
     const st = await api('/api/state');
+    if (id !== refreshId) return;
+    const editing = el('targets-list').contains(document.activeElement);
+    const keepDraft = !forceDraft && (dirty || editing);
     currentState = st;
 
     el('self-host').textContent = st.self.hostname;
@@ -188,7 +208,7 @@ async function refresh(forceDraft = false) {
     el('autostart-state').textContent = st.autostart.registered
       ? `등록됨 (${st.autostart.state})`
       : '미등록';
-    if (!dirty || forceDraft) {
+    if (!keepDraft) {
       el('chk-autostart').checked = Boolean(st.autostart.registered);
       el('inp-port').value = st.config.port || 49150;
       el('inp-bt').value = st.config.btName || 'M1300Q';
@@ -203,7 +223,7 @@ async function refresh(forceDraft = false) {
     el('btn-stop').disabled = !st.engine?.online || !st.engine?.running;
     el('btn-release').disabled = !st.engine?.online || !st.engine?.remoteMode;
 
-    renderTargets();
+    renderTargets(keepDraft);
     renderSnippets();
   } catch (err) {
     setMsg(err.message, true);
@@ -258,7 +278,7 @@ el('btn-autostart-apply').onclick = async () => {
 el('btn-firewall').onclick = async () => {
   try {
     const res = await api('/api/firewall', {});
-    setMsg(`UDP ${res.port} 방화벽 인바운드 규칙을 추가했습니다.`);
+    setMsg(`UDP ${res.port} / 파일 TCP ${res.filePort} 방화벽 인바운드 규칙을 추가했습니다.`);
   } catch (err) {
     setMsg(`방화벽 추가 실패 (관리자 권한 필요할 수 있음): ${err.message}`, true);
   }
